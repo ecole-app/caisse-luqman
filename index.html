@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Caisse Luqman">
+<meta name="theme-color" content="#0e7c7b">
+<title>Gestion de Caisse — École Luqman</title>
+<style>
+:root{
+  --bg:#f5f7fa;--surface:#fff;--surface2:#eef1f5;--border:#dce1ea;
+  --teal:#0e7c7b;--teal-d:rgba(14,124,123,0.09);--teal-b:rgba(14,124,123,0.22);
+  --amber:#f0a500;--text:#1a2e2e;--muted:#5a7272;--red:#d94040;
+  --radius:12px;--safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{height:100%;overscroll-behavior:none;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;display:flex;flex-direction:column;min-height:100%;height:100%;overflow:hidden;position:fixed;width:100%;}
+
+header{background:var(--teal);padding:calc(12px + var(--safe-top)) 18px 12px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-size:1.05rem;font-weight:800;color:#fff;line-height:1.2;letter-spacing:-.01em;}
+.logo small{color:rgba(255,255,255,.6);font-size:.62rem;font-weight:400;font-family:monospace;display:block;margin-top:1px;}
+.hdate{text-align:right;font-family:monospace;font-size:.65rem;color:rgba(255,255,255,.8);line-height:1.5;flex-shrink:0;}
+
+.bnav{background:var(--surface);border-top:1px solid var(--border);display:flex;flex-shrink:0;padding-bottom:var(--safe-bot);}
+.bntab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 2px 7px;cursor:pointer;gap:2px;border:none;background:none;color:var(--muted);}
+.bntab .ico{font-size:1.2rem;line-height:1;}
+.bntab .lbl{font-size:.55rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase;}
+.bntab.active{color:var(--teal);}
+
+.pages{flex:1;overflow:hidden;position:relative;}
+.page{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;padding:16px 14px 30px;}
+.page.active{display:block;}
+
+.stitle{font-size:1.2rem;font-weight:800;color:var(--teal);margin-bottom:3px;}
+.ssub{color:var(--muted);font-size:.78rem;margin-bottom:16px;line-height:1.5;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;}
+.card-head{background:var(--surface2);padding:9px 14px;font-size:.62rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-family:monospace;border-bottom:1px solid var(--border);}
+
+.fond-wrap{display:flex;align-items:center;background:var(--teal-d);border:2px solid var(--teal-b);border-radius:var(--radius);}
+.fond-sym{padding:0 14px;font-family:monospace;font-size:1.1rem;color:var(--teal);}
+.fond-inp{flex:1;background:transparent;border:none;outline:none;font-family:monospace;font-size:1.6rem;font-weight:700;color:var(--teal);padding:13px 14px 13px 0;}
+.fond-inp::placeholder{color:#a0b8b8;}
+
+.cat-row{display:grid;grid-template-columns:1fr 90px 44px;align-items:stretch;border-bottom:1px solid var(--border);}
+.cat-row:last-child{border-bottom:none;}
+.cat-row input{background:transparent;border:none;outline:none;font-size:.88rem;color:var(--text);padding:12px;}
+.cat-row input::placeholder{color:var(--muted);}
+.cat-row .cprix{font-family:monospace;font-size:.88rem;text-align:right;border-left:1px solid var(--border);}
+.cat-del{background:none;border:none;border-left:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+
+.vrow{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;}
+.vrow-head{background:var(--teal);padding:7px 12px;display:flex;align-items:center;justify-content:space-between;}
+.vrow-num{font-family:monospace;font-size:.65rem;color:rgba(255,255,255,.7);}
+.vrow-del{background:none;border:none;color:rgba(255,255,255,.8);cursor:pointer;font-size:1rem;padding:2px 6px;}
+.vrow-body{padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.vfield{display:flex;flex-direction:column;gap:3px;}
+.vfield.full{grid-column:1/3;}
+.vfield label{font-size:.6rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-family:monospace;}
+.vfield input{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:.95rem;color:var(--text);outline:none;width:100%;}
+.vfield input:focus{border-color:var(--teal);}
+.vfield input[type=number]{font-family:monospace;}
+.vtotal-row{border-top:1px solid var(--border);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;background:var(--teal-d);}
+.vtotal-lbl{font-size:.72rem;color:var(--muted);}
+.vtotal-val{font-family:monospace;font-weight:700;color:var(--teal);font-size:1rem;}
+
+.totbox{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;}
+.tline{display:flex;justify-content:space-between;padding:8px 0;font-size:.87rem;border-bottom:1px solid var(--border);}
+.tline:last-child{border-bottom:none;}
+.tline .lbl{color:var(--muted);}
+.tline .amt{font-family:monospace;font-weight:600;}
+.tline.grand .lbl{font-weight:800;font-size:1rem;}
+.tline.grand .amt{font-size:1.3rem;color:var(--teal);}
+
+.monnaie-sep{font-size:.62rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-family:monospace;padding:10px 14px 6px;background:var(--surface2);border-bottom:1px solid var(--border);}
+.billet-row2{display:flex;align-items:center;padding:11px 14px;border-bottom:1px solid var(--border);gap:10px;}
+.billet-row2:last-child{border-bottom:none;}
+.billet-lbl{flex:1;font-size:.88rem;}
+.billet-ctrl{display:flex;align-items:center;gap:6px;}
+.billet-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--teal);font-weight:700;}
+.billet-btn:active{background:var(--teal-d);}
+.billet-count{font-family:monospace;font-weight:700;font-size:1rem;color:var(--teal);width:32px;text-align:center;}
+.billet-sous2{font-family:monospace;font-size:.78rem;color:var(--muted);min-width:58px;text-align:right;}
+
+.bilan-total{background:var(--teal-d);border:2px solid var(--teal-b);border-radius:var(--radius);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin:12px 0;}
+.bilan-total .bt-lbl{font-weight:700;font-size:1rem;}
+.bilan-total .bt-val{font-family:monospace;font-size:1.4rem;font-weight:700;color:var(--teal);}
+
+.autre-item{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);}
+.autre-item:last-child{border-bottom:none;}
+.autre-lbl{flex:1;background:transparent;border:none;outline:none;font-size:.88rem;color:var(--text);}
+.autre-lbl::placeholder{color:var(--muted);}
+.autre-amt{background:var(--surface2);border:1px solid var(--border);border-radius:7px;outline:none;font-family:monospace;font-size:.9rem;color:var(--text);width:90px;text-align:right;padding:6px 8px;}
+.autre-amt:focus{border-color:var(--teal);}
+
+.btn-add{display:flex;align-items:center;gap:7px;background:none;border:none;border-top:1px dashed var(--border);color:var(--muted);padding:12px 14px;width:100%;cursor:pointer;font-size:.85rem;text-align:left;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+.btn-add:active{color:var(--teal);background:var(--teal-d);}
+
+.btn-full{border:none;padding:15px;border-radius:var(--radius);font-size:.95rem;font-weight:700;cursor:pointer;width:100%;margin-top:10px;letter-spacing:.01em;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+.btn-full:active{opacity:.85;}
+.btn-teal{background:var(--teal);color:#fff;}
+.btn-amber{background:var(--amber);color:#fff;}
+.btn-dark{background:#1a2e2e;color:#fff;}
+
+.recap-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px;}
+.r-sec{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:monospace;margin:12px 0 7px;}
+.rrow{display:flex;justify-content:space-between;padding:7px 0;font-size:.85rem;border-bottom:1px solid var(--border);}
+.rrow .rl{color:var(--muted);}
+.rrow .rv{font-family:monospace;font-weight:600;}
+.r-total{background:var(--teal-d);border:1px solid var(--teal-b);border-radius:9px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;margin:12px 0;}
+.r-total .rv{font-family:monospace;font-size:1.3rem;color:var(--teal);font-weight:700;}
+
+.hist-empty{text-align:center;padding:48px 20px;color:var(--muted);}
+.he-ico{font-size:2.5rem;margin-bottom:10px;}
+.sess-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;}
+.sess-head{padding:13px 14px;cursor:pointer;}
+.sess-id{font-family:monospace;font-size:.62rem;color:var(--muted);}
+.sess-date{font-weight:700;font-size:.9rem;margin:2px 0;}
+.sess-meta{display:flex;align-items:center;justify-content:space-between;margin-top:6px;}
+.sess-total{font-family:monospace;font-size:1.1rem;font-weight:700;color:var(--teal);}
+.badges{display:flex;gap:5px;flex-wrap:wrap;}
+.badge{font-family:monospace;font-size:.6rem;padding:2px 7px;border-radius:99px;border:1px solid var(--border);color:var(--muted);}
+.badge.ok{color:var(--teal);border-color:var(--teal-b);background:var(--teal-d);}
+.badge.ko{color:var(--red);border-color:rgba(217,64,64,.25);background:rgba(217,64,64,.07);}
+.sess-acts{display:flex;gap:6px;padding:0 14px 12px;}
+.btn-sm{background:none;border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.78rem;cursor:pointer;color:var(--muted);flex:1;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+.btn-sm:active{border-color:var(--teal);color:var(--teal);}
+.btn-sm.danger:active{border-color:var(--red);color:var(--red);}
+.sess-detail{display:none;border-top:1px solid var(--border);padding:14px;}
+.sess-detail.open{display:block;}
+.hist-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px;}
+.stat-box{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 11px;}
+.stat-lbl{font-size:.58rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:monospace;margin-bottom:3px;}
+.stat-val{font-family:monospace;font-size:.95rem;font-weight:700;}
+.stat-val.teal,.stat-val.ok{color:var(--teal);}
+.stat-val.ko{color:var(--red);}
+.hist-tbl{width:100%;border-collapse:collapse;font-size:.8rem;margin-bottom:10px;}
+.hist-tbl th{background:var(--surface2);padding:6px 8px;text-align:left;font-size:.58rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:monospace;border-bottom:1px solid var(--border);}
+.hist-tbl td{padding:6px 8px;border-bottom:1px solid var(--border);}
+.hist-tbl td:last-child{font-family:monospace;text-align:right;color:var(--teal);font-weight:700;}
+.hist-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.hist-count{font-family:monospace;font-size:.75rem;color:var(--muted);}
+.btn-del-all{background:none;border:1px solid var(--red);color:var(--red);border-radius:8px;padding:7px 14px;font-size:.75rem;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+
+.ok{color:var(--teal);font-weight:700;}
+.ko{color:var(--red);font-weight:700;}
+
+.toast{position:fixed;bottom:calc(70px + var(--safe-bot) + 10px);left:50%;transform:translateX(-50%);background:#1a2e2e;color:#fff;padding:11px 22px;border-radius:99px;font-size:.83rem;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.25);}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<header>
+  <div class="logo">🏪 Gestion de Caisse — École Luqman<small id="sid">—</small></div>
+  <div class="hdate" id="hdate"></div>
+</header>
+
+<div class="pages">
+
+  <div class="page active" id="page-ouverture">
+    <div class="stitle">Ouverture</div>
+    <div class="ssub">Fond de caisse et catalogue produits.</div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:monospace;margin-bottom:8px;">💰 Fond de caisse initial</div>
+      <div class="fond-wrap">
+        <span class="fond-sym">€</span>
+        <input class="fond-inp" id="fondCaisse" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" oninput="onFondChange()">
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">📦 Catalogue produits</div>
+      <div id="catBody"></div>
+      <div class="btn-add" onclick="addCatRow()">＋ Ajouter un produit</div>
+    </div>
+  </div>
+
+  <div class="page" id="page-ventes">
+    <div class="stitle">Ventes</div>
+    <div class="ssub">Saisissez les quantités vendues.</div>
+    <div id="venteList"></div>
+    <div class="btn-add" style="border:1px dashed var(--border);border-radius:var(--radius);margin-bottom:14px;" onclick="addVenteRow()">＋ Ajouter un article</div>
+    <div class="totbox">
+      <div class="tline"><span class="lbl">Fond de caisse</span><span class="amt" id="vFond">0,00 €</span></div>
+      <div class="tline"><span class="lbl">Total ventes</span><span class="amt" id="vVentes">0,00 €</span></div>
+      <div class="tline grand"><span class="lbl">Total en caisse</span><span class="amt" id="vTotal">0,00 €</span></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-enc">
+    <div class="stitle">Encaissement</div>
+    <div class="ssub">Comptez billets et pièces.</div>
+    <div class="card" id="monnaieCard">
+      <div class="card-head">💵 Espèces</div>
+    </div>
+    <div class="bilan-total">
+      <span class="bt-lbl">Total espèces</span>
+      <span class="bt-val" id="totalEsp">0,00 €</span>
+    </div>
+    <div class="card">
+      <div class="card-head">💳 Autres modes</div>
+      <div id="autresBody"></div>
+      <div class="btn-add" onclick="addAutre()">＋ Ajouter un mode</div>
+    </div>
+    <div class="card">
+      <div class="card-head">Bilan de clôture</div>
+      <div style="padding:12px 14px">
+        <div class="tline"><span class="lbl">Fond de caisse</span><span class="amt" id="bFond">0,00 €</span></div>
+        <div class="tline"><span class="lbl">Total ventes</span><span class="amt" id="bVentes">0,00 €</span></div>
+        <div class="tline"><span class="lbl">Espèces comptées</span><span class="amt" id="bEsp">0,00 €</span></div>
+        <div class="tline"><span class="lbl">Autres encaissements</span><span class="amt" id="bAutres">0,00 €</span></div>
+        <div class="tline"><span class="lbl">Total encaissé</span><span class="amt" id="bTotEnc">0,00 €</span></div>
+        <div class="tline grand"><span class="lbl">Écart</span><span class="amt" id="bEcart">0,00 €</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-sig">
+    <div class="stitle">Signatures</div>
+    <div class="ssub">Chaque signataire certifie le total en caisse.</div>
+    <div id="sigGrid"></div>
+    <div class="btn-add" style="border:1px dashed var(--border);border-radius:var(--radius);margin-bottom:14px;" onclick="addSig()">＋ Ajouter un signataire</div>
+  </div>
+
+  <div class="page" id="page-recap">
+    <div class="stitle">Récapitulatif</div>
+    <div class="ssub">Résumé complet de la session.</div>
+    <div class="recap-card" id="recapWrap">
+      <div style="font-size:1.2rem;font-weight:800;color:var(--teal);text-align:center;">🏪 Gestion de Caisse — École Luqman</div>
+      <div style="font-family:monospace;font-size:.68rem;color:var(--muted);text-align:center;margin-top:3px;" id="recapDate"></div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+      <div id="recapContent"></div>
+    </div>
+    <button class="btn-full btn-amber" onclick="saveSession()">💾 Sauvegarder dans l'historique</button>
+    <button class="btn-full btn-teal" onclick="exportPDF()">🖨 Exporter en PDF</button>
+  </div>
+
+  <div class="page" id="page-hist">
+    <div class="stitle">Historique</div>
+    <div class="hist-toolbar">
+      <span class="hist-count" id="histCount">—</span>
+      <button class="btn-del-all" onclick="clearAllHistory()">🗑 Tout effacer</button>
+    </div>
+    <div id="histList"></div>
+  </div>
+
+</div>
+
+<nav class="bnav">
+  <button class="bntab active" onclick="go('ouverture')"><span class="ico">🏪</span><span class="lbl">Ouverture</span></button>
+  <button class="bntab" onclick="go('ventes')"><span class="ico">🛒</span><span class="lbl">Ventes</span></button>
+  <button class="bntab" onclick="go('enc')"><span class="ico">💵</span><span class="lbl">Espèces</span></button>
+  <button class="bntab" onclick="go('sig')"><span class="ico">✍️</span><span class="lbl">Signatures</span></button>
+  <button class="bntab" onclick="go('recap')"><span class="ico">📋</span><span class="lbl">Récap</span></button>
+  <button class="bntab" onclick="go('hist')"><span class="ico">🗂</span><span class="lbl">Historique</span></button>
+</nav>
+
+<script>
+const LS={
+  get(k){try{return localStorage.getItem(k);}catch(e){return null;}},
+  set(k,v){try{localStorage.setItem(k,v);}catch(e){}},
+  del(k){try{localStorage.removeItem(k);}catch(e){}},
+};
+
+const MONNAIE=[
+  {val:50,lbl:'Billet 50 €'},{val:20,lbl:'Billet 20 €'},{val:10,lbl:'Billet 10 €'},{val:5,lbl:'Billet 5 €'},
+  {val:2,lbl:'Pièce 2 €'},{val:1,lbl:'Pièce 1 €'},{val:.5,lbl:'50 centimes'},{val:.2,lbl:'20 centimes'},
+  {val:.1,lbl:'10 centimes'},{val:.05,lbl:'5 centimes'},{val:.02,lbl:'2 centimes'},{val:.01,lbl:'1 centime'},
+];
+
+let catRows=[],venteRows=[],autresModes=[],sigs=[];
+let catCtr=0,venteCtr=0,autreCtr=0,sigCtr=0,currentSID='';
+const signedSet=new Set();
+const billetCounts=new Array(MONNAIE.length).fill(0);
+
+function fmt(n){return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+function fmtN(n){return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function getFond(){return parseFloat(document.getElementById('fondCaisse')?.value)||0;}
+function getTotVentes(){let s=0;venteRows.forEach(id=>{s+=(parseFloat(document.getElementById('vq-'+id)?.value)||0)*(parseFloat(document.getElementById('vp-'+id)?.value)||0);});return s;}
+function getTotEsp(){return billetCounts.reduce((s,n,i)=>s+n*MONNAIE[i].val,0);}
+function getTotAutres(){let s=0;autresModes.forEach(id=>{s+=parseFloat(document.getElementById('aa-'+id)?.value)||0;});return s;}
+function getTotCaisse(){return getFond()+getTotVentes();}
+function $s(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+
+function toast(msg,dur=2600){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+const PAGES=['ouverture','ventes','enc','sig','recap','hist'];
+function go(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bntab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.bntab')[PAGES.indexOf(name)].classList.add('active');
+  if(name==='ventes')refreshVenteTotals();
+  if(name==='enc')refreshEnc();
+  if(name==='sig')updateSigAmounts();
+  if(name==='recap')buildRecap();
+  if(name==='hist')buildHistList();
+}
+
+function onFondChange(){refreshVenteTotals();refreshEnc();}
+
+// CATALOGUE
+function addCatRow(){
+  catCtr++;const id=catCtr;catRows.push(id);
+  const div=document.createElement('div');div.className='cat-row';div.id='cat-'+id;
+  div.innerHTML=`<input placeholder="Produit…" id="cn-${id}" oninput="syncVenteFromCat(${id})">
+    <input class="cprix" type="number" inputmode="decimal" placeholder="Prix €" id="cp-${id}" min="0" step="0.01" oninput="syncVenteFromCat(${id})">
+    <button class="cat-del" onclick="delCatRow(${id})">✕</button>`;
+  document.getElementById('catBody').appendChild(div);
+  addVenteRowFromCat(id);
+}
+function delCatRow(id){
+  document.getElementById('cat-'+id)?.remove();catRows=catRows.filter(r=>r!==id);
+  const vEl=document.getElementById('vrow-cat-'+id);
+  if(vEl){const vid=vEl.dataset.vid;vEl.remove();venteRows=venteRows.filter(r=>r!=vid);refreshVenteTotals();}
+}
+function addVenteRowFromCat(catId){
+  venteCtr++;const vid=venteCtr;venteRows.push(vid);
+  const n=document.getElementById('cn-'+catId)?.value||'';
+  const p=document.getElementById('cp-'+catId)?.value||'';
+  const div=document.createElement('div');div.className='vrow';div.id='vrow-cat-'+catId;div.dataset.vid=vid;div.dataset.catId=catId;
+  div.innerHTML=venteCardHTML(vid,n,p);
+  document.getElementById('venteList').appendChild(div);
+}
+function syncVenteFromCat(catId){
+  const el=document.getElementById('vrow-cat-'+catId);if(!el)return;
+  const vid=el.dataset.vid;
+  const vn=document.getElementById('vn-'+vid),vp=document.getElementById('vp-'+vid);
+  if(vn)vn.value=document.getElementById('cn-'+catId)?.value||'';
+  if(vp){vp.value=document.getElementById('cp-'+catId)?.value||'';calcVenteRow(vid);}
+}
+
+// VENTES
+function venteCardHTML(vid,name,prix){
+  return `<div class="vrow-head">
+    <span class="vrow-num">Article #${String(vid).padStart(2,'0')}</span>
+    <button class="vrow-del" onclick="delVenteRow(${vid})">✕</button>
+  </div>
+  <div class="vrow-body">
+    <div class="vfield full"><label>Désignation</label><input id="vn-${vid}" value="${name}" placeholder="Nom du produit…"></div>
+    <div class="vfield"><label>Prix unitaire (€)</label><input type="number" inputmode="decimal" id="vp-${vid}" value="${prix}" placeholder="0.00" min="0" step="0.01" oninput="calcVenteRow(${vid})"></div>
+    <div class="vfield"><label>Quantité</label><input type="number" inputmode="numeric" id="vq-${vid}" value="0" min="0" oninput="calcVenteRow(${vid})"></div>
+  </div>
+  <div class="vtotal-row"><span class="vtotal-lbl">Total</span><span class="vtotal-val" id="vt-${vid}">0,00 €</span></div>`;
+}
+function addVenteRow(){
+  venteCtr++;const vid=venteCtr;venteRows.push(vid);
+  const div=document.createElement('div');div.className='vrow';div.id='vrow-'+vid;div.dataset.vid=vid;
+  div.innerHTML=venteCardHTML(vid,'','');
+  document.getElementById('venteList').appendChild(div);
+  setTimeout(()=>document.getElementById('vn-'+vid)?.focus(),100);
+}
+function calcVenteRow(vid){
+  const q=parseFloat(document.getElementById('vq-'+vid)?.value)||0,p=parseFloat(document.getElementById('vp-'+vid)?.value)||0;
+  $s('vt-'+vid,fmt(q*p));refreshVenteTotals();
+}
+function delVenteRow(vid){
+  const el=document.querySelector(`[data-vid="${vid}"]`);
+  if(el&&el.dataset.catId){document.getElementById('cat-'+el.dataset.catId)?.remove();catRows=catRows.filter(r=>r!=el.dataset.catId);}
+  el?.remove();venteRows=venteRows.filter(r=>r!==vid);refreshVenteTotals();
+}
+function refreshVenteTotals(){
+  const f=getFond(),v=getTotVentes();
+  $s('vFond',fmt(f));$s('vVentes',fmt(v));$s('vTotal',fmt(f+v));
+  refreshEnc();
+}
+
+// ENCAISSEMENTS
+function buildMonnaieUI(){
+  const card=document.getElementById('monnaieCard');
+  const head=card.querySelector('.card-head');
+  card.innerHTML='';card.appendChild(head);
+  let lastType='';
+  MONNAIE.forEach((m,i)=>{
+    const type=m.val>=1?'Billets':'Pièces';
+    if(type!==lastType){lastType=type;const sep=document.createElement('div');sep.className='monnaie-sep';sep.textContent=type;card.appendChild(sep);}
+    const row=document.createElement('div');row.className='billet-row2';
+    row.innerHTML=`<span class="billet-lbl">${m.lbl}</span>
+      <div class="billet-ctrl">
+        <button class="billet-btn" onclick="adjBillet(${i},-1)">−</button>
+        <span class="billet-count" id="bc-${i}">0</span>
+        <button class="billet-btn" onclick="adjBillet(${i},+1)">＋</button>
+      </div>
+      <span class="billet-sous2" id="bs-${i}">0,00</span>`;
+    card.appendChild(row);
+  });
+}
+function adjBillet(i,d){
+  billetCounts[i]=Math.max(0,billetCounts[i]+d);
+  $s('bc-'+i,billetCounts[i]);
+  $s('bs-'+i,fmtN(billetCounts[i]*MONNAIE[i].val));
+  refreshEnc();
+}
+function refreshEnc(){
+  const totEsp=getTotEsp(),totAutres=getTotAutres(),totEnc=totEsp+totAutres;
+  const fond=getFond(),ventes=getTotVentes(),totCaisse=fond+ventes,ecart=totEnc-totCaisse;
+  $s('totalEsp',fmt(totEsp));$s('bFond',fmt(fond));$s('bVentes',fmt(ventes));
+  $s('bEsp',fmt(totEsp));$s('bAutres',fmt(totAutres));$s('bTotEnc',fmt(totEnc));
+  const ecEl=document.getElementById('bEcart');
+  if(ecEl){ecEl.textContent=(ecart>=0?'+':'')+fmt(ecart);ecEl.className='amt '+(Math.abs(ecart)<0.01?'ok':'ko');}
+}
+function addAutre(){
+  autreCtr++;const id=autreCtr;autresModes.push(id);
+  const div=document.createElement('div');div.className='autre-item';div.id='autre-'+id;
+  div.innerHTML=`<input class="autre-lbl" id="al-${id}" placeholder="CB, virement, chèque…">
+    <input class="autre-amt" type="number" inputmode="decimal" id="aa-${id}" min="0" step="0.01" placeholder="0.00" oninput="refreshEnc()">
+    <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:4px 8px" onclick="delAutre(${id})">✕</button>`;
+  document.getElementById('autresBody').appendChild(div);
+}
+function delAutre(id){document.getElementById('autre-'+id)?.remove();autresModes=autresModes.filter(r=>r!==id);refreshEnc();}
+
+// SIGNATURES
+function updateSigAmounts(){
+  const m=fmt(getTotCaisse());
+  sigs.forEach(id=>{const el=document.getElementById('sav-'+id);if(el)el.textContent=m;});
+}
+function addSig(){
+  sigCtr++;const id=sigCtr;sigs.push(id);
+  const div=document.createElement('div');div.id='sigcard-'+id;
+  div.style.cssText='margin-bottom:12px;';
+  div.innerHTML=`
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+      <div style="padding:11px 14px;display:flex;gap:8px;border-bottom:1px solid var(--border);background:var(--surface);">
+        <input style="flex:1;background:transparent;border:none;color:var(--text);font-size:.9rem;font-weight:600;outline:none;" id="sn-${id}" placeholder="Nom du signataire…">
+        <input style="background:transparent;border:none;color:var(--muted);font-family:monospace;font-size:.7rem;outline:none;width:100px;text-align:right;" id="sr-${id}" placeholder="Rôle / Fonction">
+      </div>
+      <div style="padding:8px 14px;display:flex;align-items:center;background:var(--teal-d);border-bottom:1px solid var(--border);">
+        <span style="font-size:.65rem;color:var(--teal);font-family:monospace;text-transform:uppercase;letter-spacing:.06em;">Montant certifié</span>
+        <span style="font-family:monospace;font-size:1rem;font-weight:700;color:var(--teal);margin-left:auto;" id="sav-${id}">${fmt(getTotCaisse())}</span>
+      </div>
+      <canvas style="display:block;width:100%;height:130px;cursor:crosshair;touch-action:none;background:#f0f5f5;" id="sc-${id}" width="600" height="130"></canvas>
+      <div style="padding:7px 12px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);">
+        <span style="font-size:.7rem;color:var(--muted);font-family:monospace;" id="ss2-${id}">En attente…</span>
+        <button onclick="clearSig(${id})" style="background:none;border:none;color:var(--muted);font-size:.76rem;cursor:pointer;padding:4px 10px;">Effacer</button>
+      </div>
+    </div>`;
+  document.getElementById('sigGrid').appendChild(div);
+  initCanvas(id);
+}
+function initCanvas(id){
+  const cv=document.getElementById('sc-'+id),ctx=cv.getContext('2d');
+  ctx.strokeStyle='#0e7c7b';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';
+  let drawing=false,lx=0,ly=0;
+  function pos(e){const r=cv.getBoundingClientRect(),sx=cv.width/r.width,sy=cv.height/r.height;
+    return e.touches?{x:(e.touches[0].clientX-r.left)*sx,y:(e.touches[0].clientY-r.top)*sy}:{x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy};}
+  function start(e){e.preventDefault();drawing=true;const p=pos(e);lx=p.x;ly=p.y;}
+  function draw(e){e.preventDefault();if(!drawing)return;const p=pos(e);
+    ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y;
+    if(!signedSet.has(id)){signedSet.add(id);const s=document.getElementById('ss2-'+id);if(s){s.textContent='✓ Signé';s.style.color='var(--teal)';s.style.fontWeight='700';}}}
+  function stop(){drawing=false;}
+  cv.addEventListener('mousedown',start);cv.addEventListener('mousemove',draw);cv.addEventListener('mouseup',stop);cv.addEventListener('mouseleave',stop);
+  cv.addEventListener('touchstart',start,{passive:false});cv.addEventListener('touchmove',draw,{passive:false});cv.addEventListener('touchend',stop);
+}
+function clearSig(id){
+  document.getElementById('sc-'+id).getContext('2d').clearRect(0,0,600,130);
+  signedSet.delete(id);
+  const s=document.getElementById('ss2-'+id);s.textContent='En attente…';s.style.color='var(--muted)';s.style.fontWeight='400';
+}
+
+// RECAP
+function buildRecap(){
+  const now=new Date();
+  $s('recapDate',now.toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' — '+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
+  const fond=getFond(),ventes=getTotVentes(),totEsp=getTotEsp(),totAutres=getTotAutres();
+  const totCaisse=fond+ventes,totEnc=totEsp+totAutres,ecart=totEnc-totCaisse;
+  let h='';
+  h+=`<div class="r-sec">Ouverture</div><div class="rrow"><span class="rl">Fond de caisse</span><span class="rv">${fmt(fond)}</span></div>`;
+  h+=`<div class="r-sec">Ventes</div>`;
+  venteRows.forEach(vid=>{
+    const q=parseFloat(document.getElementById('vq-'+vid)?.value)||0,p=parseFloat(document.getElementById('vp-'+vid)?.value)||0;
+    if(!q&&!p)return;
+    h+=`<div class="rrow"><span class="rl">${document.getElementById('vn-'+vid)?.value||'—'} × ${q}</span><span class="rv">${fmt(q*p)}</span></div>`;
+  });
+  h+=`<div class="rrow" style="font-weight:700"><span class="rl">Sous-total ventes</span><span class="rv" style="color:var(--teal)">${fmt(ventes)}</span></div>`;
+  h+=`<div class="r-total"><span style="font-weight:700">Total en caisse</span><span class="rv">${fmt(totCaisse)}</span></div>`;
+  h+=`<div class="r-sec">Espèces</div>`;
+  MONNAIE.forEach((m,i)=>{const nb=billetCounts[i];if(nb)h+=`<div class="rrow"><span class="rl">${m.lbl} × ${nb}</span><span class="rv">${fmt(nb*m.val)}</span></div>`;});
+  h+=`<div class="rrow" style="font-weight:700"><span class="rl">Total espèces</span><span class="rv">${fmt(totEsp)}</span></div>`;
+  if(autresModes.length){
+    h+=`<div class="r-sec">Autres modes</div>`;
+    autresModes.forEach(id=>{const amt=parseFloat(document.getElementById('aa-'+id)?.value)||0;if(amt)h+=`<div class="rrow"><span class="rl">${document.getElementById('al-'+id)?.value||'Autre'}</span><span class="rv">${fmt(amt)}</span></div>`;});
+  }
+  h+=`<div class="rrow" style="font-weight:700"><span class="rl">Total encaissé</span><span class="rv">${fmt(totEnc)}</span></div>`;
+  h+=`<div class="rrow"><span class="rl">Écart</span><span class="rv ${Math.abs(ecart)<0.01?'ok':'ko'}">${ecart>=0?'+':''}${fmt(ecart)}</span></div>`;
+  if(sigs.length){
+    h+=`<div class="r-sec">Certifications</div>`;
+    sigs.forEach(id=>{
+      const cv=document.getElementById('sc-'+id);
+      const nom=document.getElementById('sn-'+id)?.value||'—';
+      const role=document.getElementById('sr-'+id)?.value||'';
+      const montant=document.getElementById('sav-'+id)?.textContent||'';
+      const signed=signedSet.has(id);
+      h+=`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div><div style="font-weight:700;font-size:.9rem">${nom}</div><div style="color:var(--muted);font-size:.72rem">${role}</div></div>
+          <div style="font-family:monospace;font-size:.85rem;font-weight:700;color:var(--teal)">${montant}</div>
+        </div>
+        <img src="${cv?cv.toDataURL():''}" style="width:100%;height:60px;object-fit:contain;background:#f0f5f5;border-radius:7px;display:block;margin-bottom:6px;">
+        <div style="font-size:.68rem;font-family:monospace;color:${signed?'var(--teal)':'var(--muted)'};">${signed?'✓ Signé':'En attente de signature'}</div>
+      </div>`;
+    });
+  }
+  document.getElementById('recapContent').innerHTML=h;
+}
+
+// SAUVEGARDE
+function collectData(){
+  const now=new Date();
+  const fond=getFond(),ventes=getTotVentes(),totEsp=getTotEsp(),totAutres=getTotAutres();
+  const totCaisse=fond+ventes,totEnc=totEsp+totAutres,ecart=totEnc-totCaisse;
+  const lignes=[];
+  venteRows.forEach(vid=>{
+    const q=parseFloat(document.getElementById('vq-'+vid)?.value)||0,p=parseFloat(document.getElementById('vp-'+vid)?.value)||0;
+    if(!q&&!p)return;
+    lignes.push({nom:document.getElementById('vn-'+vid)?.value||'—',qte:q,prix:p,total:q*p});
+  });
+  const espDetail=MONNAIE.map((m,i)=>({lbl:m.lbl,val:m.val,nb:billetCounts[i],sous:billetCounts[i]*m.val})).filter(e=>e.nb>0);
+  const autresDetail=[];
+  autresModes.forEach(id=>{const amt=parseFloat(document.getElementById('aa-'+id)?.value)||0;if(amt)autresDetail.push({lbl:document.getElementById('al-'+id)?.value||'Autre',amt});});
+  const sigsData=[];
+  sigs.forEach(id=>{
+    const cv=document.getElementById('sc-'+id);
+    sigsData.push({nom:document.getElementById('sn-'+id)?.value||'',role:document.getElementById('sr-'+id)?.value||'',montant:document.getElementById('sav-'+id)?.textContent||'',sig:cv?cv.toDataURL():'',signed:signedSet.has(id)});
+  });
+  return{id:currentSID,date:now.toISOString(),dateDisplay:now.toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' — '+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),fond,ventes,totCaisse,totEsp,totAutres,totEnc,ecart,lignes,espDetail,autresDetail,sigs:sigsData};
+}
+function saveSession(){
+  const data=collectData();
+  LS.set('sess:'+currentSID,JSON.stringify(data));
+  let idx=[];try{idx=JSON.parse(LS.get('caisse-index')||'[]');}catch(e){}
+  if(!idx.includes(currentSID))idx.unshift(currentSID);
+  LS.set('caisse-index',JSON.stringify(idx));
+  toast('✅ Session sauvegardée !');
+}
+
+// HISTORIQUE
+function buildHistList(){
+  const el=document.getElementById('histList'),cnt=document.getElementById('histCount');
+  let idx=[];try{idx=JSON.parse(LS.get('caisse-index')||'[]');}catch(e){}
+  if(!idx.length){cnt.textContent='0 session';el.innerHTML=`<div class="hist-empty"><div class="he-ico">🗂</div><div>Aucune session.<br>Sauvegardez depuis <b>Récap</b>.</div></div>`;return;}
+  cnt.textContent=idx.length+' session'+(idx.length>1?'s':'');
+  let cumul=0;
+  const sessions=[];
+  idx.forEach(sid=>{try{const r=LS.get('sess:'+sid);if(r){const s=JSON.parse(r);sessions.push(s);cumul+=s.ventes;}}catch(e){}});
+  el.innerHTML='';
+  const cumulEl=document.createElement('div');
+  cumulEl.style.cssText='background:var(--teal-d);border:2px solid var(--teal-b);border-radius:var(--radius);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;';
+  cumulEl.innerHTML=`<span style="font-weight:700;font-size:.9rem;">💰 Total ventes cumulées</span><span style="font-family:monospace;font-size:1.2rem;font-weight:700;color:var(--teal);">${fmt(cumul)}</span>`;
+  el.appendChild(cumulEl);
+  sessions.forEach(s=>{
+    const ok2=Math.abs(s.ecart)<0.01;
+    const card=document.createElement('div');card.className='sess-card';
+    card.innerHTML=`<div class="sess-head" onclick="toggleDetail('${s.id}')">
+        <div class="sess-id">${s.id}</div>
+        <div class="sess-date">${s.dateDisplay}</div>
+        <div class="sess-meta">
+          <div class="badges">
+            <span class="badge">${s.lignes.length} art.</span>
+            <span class="badge ${ok2?'ok':'ko'}">Écart ${s.ecart>=0?'+':''}${fmtN(s.ecart)} €</span>
+          </div>
+          <span class="sess-total">${fmtN(s.totCaisse)} €</span>
+        </div>
+      </div>
+      <div class="sess-acts">
+        <button class="btn-sm" onclick="exportSessionPDF('${s.id}')">🖨 PDF</button>
+        <button class="btn-sm danger" onclick="deleteSession('${s.id}')">🗑 Supprimer</button>
+      </div>
+      <div class="sess-detail" id="sdet-${s.id}">${buildDetailHTML(s)}</div>`;
+    el.appendChild(card);
+  });
+}
+function buildDetailHTML(s){
+  const ok2=Math.abs(s.ecart)<0.01;
+  let h=`<div class="hist-stats">
+    <div class="stat-box"><div class="stat-lbl">Fond</div><div class="stat-val">${fmtN(s.fond)} €</div></div>
+    <div class="stat-box"><div class="stat-lbl">Ventes</div><div class="stat-val teal">${fmtN(s.ventes)} €</div></div>
+    <div class="stat-box"><div class="stat-lbl">Total caisse</div><div class="stat-val teal">${fmtN(s.totCaisse)} €</div></div>
+    <div class="stat-box"><div class="stat-lbl">Espèces</div><div class="stat-val">${fmtN(s.totEsp)} €</div></div>
+    <div class="stat-box"><div class="stat-lbl">Autres</div><div class="stat-val">${fmtN(s.totAutres)} €</div></div>
+    <div class="stat-box"><div class="stat-lbl">Écart</div><div class="stat-val ${ok2?'ok':'ko'}">${s.ecart>=0?'+':''}${fmtN(s.ecart)} €</div></div>
+  </div>`;
+  if(s.lignes.length){
+    h+=`<div class="r-sec">Ventes</div>
+    <table class="hist-tbl"><thead><tr><th>Produit</th><th>Qté</th><th>Total</th></tr></thead><tbody>`;
+    s.lignes.forEach(l=>{h+=`<tr><td>${l.nom}</td><td>${l.qte}</td><td>${fmtN(l.total)} €</td></tr>`;});
+    h+=`</tbody></table>`;
+  }
+  if(s.espDetail&&s.espDetail.length){
+    h+=`<div class="r-sec">Espèces</div>
+    <table class="hist-tbl"><thead><tr><th>Coupure</th><th>Nb</th><th>Sous-total</th></tr></thead><tbody>`;
+    s.espDetail.forEach(e=>{h+=`<tr><td>${e.lbl}</td><td>${e.nb}</td><td>${fmtN(e.sous)} €</td></tr>`;});
+    h+=`</tbody></table>`;
+  }
+  if(s.sigs&&s.sigs.length){
+    h+=`<div class="r-sec">Signatures</div><div style="display:flex;flex-wrap:wrap;gap:8px">`;
+    s.sigs.forEach(sg=>{h+=`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;min-width:140px;flex:1">
+      <div style="font-weight:700;font-size:.88rem">${sg.nom||'—'}</div>
+      <div style="color:var(--muted);font-size:.7rem;margin-bottom:5px">${sg.role||''}</div>
+      <img src="${sg.sig}" style="width:100%;height:45px;object-fit:contain;background:#f0f5f5;border-radius:4px;display:block;margin-bottom:5px">
+      <div style="font-size:.72rem;color:var(--teal);font-weight:700">${sg.montant}</div>
+      <div style="font-size:.65rem;color:${sg.signed?'var(--teal)':'var(--muted)'};">${sg.signed?'✓ Signé':'Non signé'}</div>
+    </div>`;});
+    h+=`</div>`;
+  }
+  return h;
+}
+function toggleDetail(sid){document.getElementById('sdet-'+sid)?.classList.toggle('open');}
+function deleteSession(sid){
+  if(!confirm('Supprimer cette session ?'))return;
+  LS.del('sess:'+sid);
+  let idx=[];try{idx=JSON.parse(LS.get('caisse-index')||'[]');}catch(e){}
+  LS.set('caisse-index',JSON.stringify(idx.filter(i=>i!==sid)));
+  buildHistList();toast('🗑 Session supprimée.');
+}
+function clearAllHistory(){
+  if(!confirm('Effacer tout l\'historique ?'))return;
+  let idx=[];try{idx=JSON.parse(LS.get('caisse-index')||'[]');}catch(e){}
+  idx.forEach(sid=>LS.del('sess:'+sid));LS.del('caisse-index');
+  buildHistList();toast('🗑 Historique effacé.');
+}
+
+// PDF
+function buildPDFHTML(data){
+  const ok2=Math.abs(data.ecart)<0.01;
+  const sec=t=>`<div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#888;margin:14px 0 6px;font-weight:700;border-bottom:1px solid #eee;padding-bottom:4px">${t}</div>`;
+  const row=(l,r,b)=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f0f0;font-size:13px;${b?'font-weight:700':''}"><span style="color:#666">${l}</span><span>${r}</span></div>`;
+  let body=`<div style="text-align:center;border-bottom:2px solid #0e7c7b;padding-bottom:14px;margin-bottom:14px">
+    <div style="font-size:20px;font-weight:800;color:#0e7c7b">🏪 Gestion de Caisse — École Luqman</div>
+    <div style="font-size:12px;color:#666;margin-top:4px">${data.dateDisplay}</div>
+    <div style="font-size:10px;color:#aaa">${data.id}</div>
+  </div>`;
+  body+=sec('Ventes');
+  data.lignes.forEach(l=>{body+=row(`${l.nom} × ${l.qte}`,fmtN(l.total)+' €');});
+  body+=row('Fond de caisse',fmtN(data.fond)+' €');
+  body+=`<div style="background:#e8f5f5;border:1px solid #b2d8d8;border-radius:8px;padding:12px;display:flex;justify-content:space-between;margin:12px 0">
+    <span style="font-weight:700">Total en caisse</span><span style="font-size:18px;color:#0e7c7b;font-weight:700">${fmtN(data.totCaisse)} €</span></div>`;
+  if(data.espDetail&&data.espDetail.length){body+=sec('Espèces');data.espDetail.forEach(e=>{body+=row(`${e.lbl} × ${e.nb}`,fmtN(e.sous)+' €');});body+=row('Total espèces',fmtN(data.totEsp)+' €',true);}
+  if(data.autresDetail&&data.autresDetail.length){body+=sec('Autres modes');data.autresDetail.forEach(a=>{body+=row(a.lbl,fmtN(a.amt)+' €');});}
+  body+=row('Total encaissé',fmtN(data.totEnc)+' €',true);
+  body+=`<div style="display:flex;justify-content:space-between;padding:8px 0;font-weight:700;border-top:2px solid #ddd;margin-top:4px">
+    <span>Écart</span><span style="color:${ok2?'#0e7c7b':'#d94040'}">${data.ecart>=0?'+':''}${fmtN(data.ecart)} €</span></div>`;
+  if(data.sigs&&data.sigs.length){
+    body+=sec('Signatures');
+    body+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">`;
+    data.sigs.forEach(sg=>{body+=`<div style="border:1px solid #ddd;border-radius:8px;padding:10px">
+      <div style="font-weight:700;font-size:13px">${sg.nom||'—'}</div>
+      <div style="color:#888;font-size:11px;margin-bottom:5px">${sg.role||''}</div>
+      <img src="${sg.sig}" style="width:100%;height:50px;object-fit:contain;background:#f5f5f5;border-radius:4px;display:block;margin-bottom:5px">
+      <div style="font-size:12px;color:#0e7c7b;font-weight:700">${sg.montant}</div>
+      <div style="font-size:10px;color:${sg.signed?'#0e7c7b':'#aaa'}">${sg.signed?'✓ Signé':'Non signé'}</div>
+    </div>`;});
+    body+=`</div>`;
+  }
+  return body;
+}
+function openPrintWindow(htmlBody,title){
+  const win=window.open('','_blank');
+  if(!win){
+    const ifr=document.createElement('iframe');
+    ifr.style.cssText='position:fixed;top:-9999px;left:0;width:1px;height:1px;border:none;';
+    document.body.appendChild(ifr);
+    ifr.contentDocument.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>
+      <style>body{font-family:sans-serif;padding:20px;max-width:600px;margin:0 auto;}@media print{body{padding:0;}}</style>
+      </head><body>${htmlBody}<script>window.onload=function(){window.print();setTimeout(function(){window.close();},1000);}<\/script></body></html>`);
+    ifr.contentDocument.close();return;
+  }
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>
+    <style>body{font-family:sans-serif;padding:24px;max-width:600px;margin:0 auto;}@media print{body{padding:0;}}</style>
+    </head><body>${htmlBody}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+  win.document.close();
+}
+function exportPDF(){
+  const data=collectData();
+  openPrintWindow(buildPDFHTML(data),'Caisse '+currentSID);
+}
+function exportSessionPDF(sid){
+  let s=null;try{s=JSON.parse(LS.get('sess:'+sid));}catch(e){}
+  if(!s){toast('❌ Session introuvable');return;}
+  openPrintWindow(buildPDFHTML(s),'Caisse '+s.id);
+}
+
+// INIT
+function init(){
+  const now=new Date();
+  document.getElementById('hdate').innerHTML=now.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'})+'<br>'+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  currentSID='CAISSE-'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+Math.random().toString(36).substring(2,6).toUpperCase();
+  document.getElementById('sid').textContent=currentSID;
+  buildMonnaieUI();
+  addSig();
+  // Repart du solde de la dernière session
+  try{
+    const idx=JSON.parse(LS.get('caisse-index')||'[]');
+    if(idx.length){
+      const last=JSON.parse(LS.get('sess:'+idx[0]));
+      if(last&&last.totCaisse>0){
+        document.getElementById('fondCaisse').value=last.totCaisse.toFixed(2);
+        onFondChange();
+        toast('💰 Fond repris : '+fmt(last.totCaisse));
+      }
+    }
+  }catch(e){}
+}
+init();
+</script>
+</body>
+</html>
