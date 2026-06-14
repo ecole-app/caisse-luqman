@@ -1,1 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>École Luqman — Récap Kermesse</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=DM+Sans:wght@400;500;600&display=swap');
+:root{
+  --teal:#0e7c7b;--teal-l:#e1f5ee;--teal-d:#0a5d5c;
+  --amber:#f0a500;--amber-l:#faeeda;
+  --red:#c0392b;--red-l:#fdecea;
+  --blue:#1a5fa8;--gold:#c8960c;--gold-l:#fdf3d0;
+  --bg:#f5f5f3;--surface:#fff;--border:#e2e0d8;
+  --text:#1a1a18;--text2:#6b6b67;--text3:#b0afa8;
+  --r:12px;--rs:8px;--sh:0 2px 10px rgba(0,0,0,.06);
+  --c-resto:#2e7d32;--c-boissons:#1565c0;--c-sucre:#c2185b;--c-snacks:#e65100;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overscroll-behavior:none;padding-bottom:40px}
 
+.app-header{background:var(--teal);color:#fff;padding:14px 16px 10px;box-shadow:0 2px 14px rgba(14,124,123,.35)}
+.app-header h1{font-family:'Tajawal',sans-serif;font-size:17px;font-weight:700}
+.app-header p{font-size:11px;opacity:.78;margin-top:1px}
+.resp-badge{display:inline-block;background:rgba(255,255,255,.2);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:4px;letter-spacing:.04em}
+
+/* LOGIN */
+.login-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70vh;padding:20px;}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px 24px;width:100%;max-width:320px;text-align:center;box-shadow:var(--sh);}
+.login-ico{font-size:2.5rem;margin-bottom:12px;}
+.login-title{font-size:1.1rem;font-weight:800;color:var(--teal);margin-bottom:4px;}
+.login-sub{font-size:.78rem;color:var(--text2);margin-bottom:20px;}
+.login-inp{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--rs);padding:11px;font-size:1rem;text-align:center;letter-spacing:.2em;outline:none;margin-bottom:10px;font-family:'DM Sans',sans-serif;}
+.login-inp:focus{border-color:var(--teal);}
+.login-err{color:var(--red);font-size:.8rem;margin-bottom:8px;display:none;}
+.login-btn{width:100%;padding:12px;font-size:.95rem;font-weight:700;font-family:'DM Sans',sans-serif;background:var(--teal);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;}
+
+.panel{padding:12px;padding-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;box-shadow:var(--sh)}
+.sec{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin:14px 0 5px}
+
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.stats2{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px}
+.scard{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:10px 8px;text-align:center;box-shadow:var(--sh)}
+.snum{font-size:20px;font-weight:700;color:var(--text)}
+.snum.teal{color:var(--teal)}
+.slbl{font-size:10px;color:var(--text2);margin-top:1px}
+
+.chart-wrap{padding:8px 0}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bar-label{font-size:11px;font-weight:600;min-width:90px;color:var(--text)}
+.bar-track{flex:1;background:var(--bg);border-radius:20px;height:22px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:20px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:11px;font-weight:700;color:#fff;transition:width .6s cubic-bezier(.4,0,.2,1);min-width:4px}
+.bar-val{font-size:11px;font-weight:600;min-width:54px;text-align:right;color:var(--text)}
+
+.art-detail-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
+.art-detail-row:last-child{border-bottom:none}
+.art-qty-badge{background:var(--teal-l);color:var(--teal-d);font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;margin-right:6px}
+
+.tx-item{padding:8px 0;border-bottom:1px solid var(--border)}
+.tx-item:last-child{border-bottom:none}
+.tx-top{display:flex;justify-content:space-between;align-items:center}
+.tx-stand{font-size:12px;font-weight:600}
+.tx-amount{font-size:13px;font-weight:700;color:var(--teal)}
+.tx-meta{font-size:11px;color:var(--text2);margin-top:2px}
+.tx-detail{margin-top:4px;background:var(--bg);border-radius:6px;padding:5px 8px}
+.tx-detail-item{font-size:11px;color:var(--text2);padding:1px 0}
+
+.empty-state{font-size:13px;color:var(--text3);text-align:center;padding:12px 0}
+.reset-btn{width:100%;margin-top:12px;padding:11px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;border:1.5px solid var(--red);border-radius:var(--rs);background:transparent;color:var(--red);cursor:pointer}
+.refresh-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;border:1px solid var(--teal);border-radius:var(--rs);background:var(--teal-l);color:var(--teal-d);cursor:pointer;margin-bottom:10px}
+.logout-btn{width:100%;margin-top:8px;padding:11px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;border:1.5px solid var(--border);border-radius:var(--rs);background:transparent;color:var(--text2);cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>🏫 École Luqman — Récap</h1>
+  <p>🎪 Kermesse — Dimanche 21 juin 2026</p>
+  <div class="resp-badge">🔒 Espace responsables</div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-ico">🔒</div>
+      <div class="login-title">Espace Responsables</div>
+      <div class="login-sub">École Luqman — Kermesse 2026</div>
+      <input class="login-inp" id="pwdInp" type="password" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')checkPwd()">
+      <div class="login-err" id="loginErr">Mot de passe incorrect</div>
+      <button class="login-btn" onclick="checkPwd()">Accéder</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECAP -->
+<div id="recapPage" style="display:none">
+<div class="panel">
+
+  <button class="refresh-btn" onclick="loadAndRender()">🔄 Actualiser les données</button>
+
+  <div class="sec">Encaissements</div>
+  <div class="stats3">
+    <div class="scard"><div class="snum teal" id="r-total">0€</div><div class="slbl">Total €</div></div>
+    <div class="scard"><div class="snum" id="r-esp">0€</div><div class="slbl">Espèces</div></div>
+    <div class="scard"><div class="snum" id="r-cb">0€</div><div class="slbl">CB</div></div>
+  </div>
+  <div class="stats2">
+    <div class="scard"><div class="snum" id="r-nb">0</div><div class="slbl">Transactions</div></div>
+    <div class="scard"><div class="snum teal" id="r-moy">0€</div><div class="slbl">Panier moyen</div></div>
+  </div>
+
+  <div class="sec">Ventes par stand</div>
+  <div class="card">
+    <div class="chart-wrap" id="chart-stands"></div>
+  </div>
+
+  <div class="sec">Articles les plus vendus</div>
+  <div class="card">
+    <div class="chart-wrap" id="chart-articles"></div>
+  </div>
+
+  <div class="sec">Détail articles vendus</div>
+  <div class="card" id="detail-articles"></div>
+
+  <div class="sec">Historique transactions</div>
+  <div class="card" style="max-height:300px;overflow-y:auto" id="recap-tx"></div>
+
+  <button class="reset-btn" onclick="resetAll()">🗑 Réinitialiser toute la caisse</button>
+  <button class="logout-btn" onclick="logout()">🔒 Se déconnecter</button>
+</div>
+</div>
+
+<script>
+const PWD = 'Luqman2019';
+const DB_KEY = 'luqman_kermesse_2026';
+
+const STANDS=[
+  {id:'resto',   emoji:'🍽',name:'Restauration',color:'#2e7d32'},
+  {id:'boissons',emoji:'🥤',name:'Boissons',    color:'#1565c0'},
+  {id:'sucre',   emoji:'🍬',name:'Sucré',        color:'#c2185b'},
+  {id:'snacks',  emoji:'🥪',name:'Snacks',       color:'#e65100'},
+];
+
+let transactions=[], standTotals={}, totalEsp=0, totalCB=0;
+
+function checkPwd(){
+  const v=document.getElementById('pwdInp').value;
+  if(v===PWD){
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('recapPage').style.display='block';
+    loadAndRender();
+  } else {
+    document.getElementById('loginErr').style.display='block';
+    document.getElementById('pwdInp').value='';
+  }
+}
+
+function logout(){
+  document.getElementById('loginPage').style.display='block';
+  document.getElementById('recapPage').style.display='none';
+  document.getElementById('pwdInp').value='';
+  document.getElementById('loginErr').style.display='none';
+}
+
+window.addEventListener('storage',function(e){
+  if(e.key===DB_KEY) loadAndRender();
+});
+
+function loadAndRender(){
+  transactions=[]; standTotals={}; totalEsp=0; totalCB=0;
+  STANDS.forEach(st=>standTotals[st.id]={esp:0,cb:0});
+  try{
+    const s=JSON.parse(localStorage.getItem(DB_KEY)||'null');
+    if(s){
+      transactions=s.transactions||[];
+      standTotals=s.standTotals||{};
+      totalEsp=s.totalEsp||0; totalCB=s.totalCB||0;
+      STANDS.forEach(st=>{if(!standTotals[st.id])standTotals[st.id]={esp:0,cb:0};});
+    }
+  }catch(e){}
+  render();
+}
+
+function render(){
+  const total=totalEsp+totalCB;
+  const nb=transactions.length;
+  const moy=nb>0?total/nb:0;
+
+  document.getElementById('r-total').textContent=total.toFixed(2)+'€';
+  document.getElementById('r-esp').textContent=totalEsp.toFixed(2)+'€';
+  document.getElementById('r-cb').textContent=totalCB.toFixed(2)+'€';
+  document.getElementById('r-nb').textContent=nb;
+  document.getElementById('r-moy').textContent=moy.toFixed(2)+'€';
+
+  // Chart stands
+  const standVals=STANDS.map(s=>({...s,val:(standTotals[s.id]?.esp||0)+(standTotals[s.id]?.cb||0)}));
+  const maxStand=Math.max(...standVals.map(s=>s.val),1);
+  document.getElementById('chart-stands').innerHTML=standVals.map(s=>`
+    <div class="bar-row">
+      <div class="bar-label">${s.emoji} ${s.name}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${Math.round(s.val/maxStand*100)}%;background:${s.color}">
+          ${s.val>0?s.val.toFixed(0)+'€':''}
+        </div>
+      </div>
+      <div class="bar-val">${s.val.toFixed(2)}€</div>
+    </div>`).join('');
+
+  // Articles
+  const artMap={};
+  transactions.filter(t=>t.type==='euro'&&t.detail).forEach(tx=>{
+    tx.detail.forEach(d=>{
+      if(!artMap[d.id])artMap[d.id]={name:d.name,qty:0,total:0,stand:d.stand};
+      artMap[d.id].qty+=d.qty;
+      artMap[d.id].total+=d.prix*d.qty;
+    });
+  });
+  const arts=Object.values(artMap).sort((a,b)=>b.qty-a.qty);
+  const maxQty=Math.max(...arts.map(a=>a.qty),1);
+
+  // Chart articles
+  document.getElementById('chart-articles').innerHTML=arts.slice(0,8).length?arts.slice(0,8).map(a=>{
+    const st=STANDS.find(s=>s.id===a.stand);
+    return `<div class="bar-row">
+      <div class="bar-label" style="font-size:10px">${a.name}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${Math.round(a.qty/maxQty*100)}%;background:${st?st.color:'var(--teal)'}">
+          ${a.qty>0?a.qty+'×':''}
+        </div>
+      </div>
+      <div class="bar-val">${a.total.toFixed(2)}€</div>
+    </div>`;}).join(''):'<div class="empty-state">Aucune vente</div>';
+
+  // Détail articles
+  document.getElementById('detail-articles').innerHTML=arts.length?arts.map(a=>{
+    const st=STANDS.find(s=>s.id===a.stand);
+    return `<div class="art-detail-row">
+      <div><span class="art-qty-badge">${a.qty}×</span>${a.name}${st?` <span style="font-size:10px;color:var(--text3)">${st.emoji}</span>`:''}</div>
+      <span style="font-weight:600;color:var(--teal)">${a.total.toFixed(2)} €</span>
+    </div>`;}).join(''):'<div class="empty-state">Aucun article vendu</div>';
+
+  // Transactions
+  const rt=document.getElementById('recap-tx');
+  if(!transactions.length){rt.innerHTML='<div class="empty-state">Aucune transaction</div>';return;}
+  rt.innerHTML=transactions.slice(0,80).map(tx=>{
+    const detail=tx.detail&&tx.detail.length?
+      `<div class="tx-detail">${tx.detail.map(d=>{
+        const st=STANDS.find(s=>s.id===d.stand);
+        return `<div class="tx-detail-item">${d.qty}× ${st?st.emoji:''} ${d.name} — ${(d.prixTotal||d.prix*d.qty).toFixed(2)}€</div>`;
+      }).join('')}</div>`:'';
+    return `<div class="tx-item">
+      <div class="tx-top">
+        <span class="tx-stand">🛒 Vente</span>
+        <span class="tx-amount">+${tx.montant.toFixed(2)} €</span>
+      </div>
+      <div class="tx-meta">${tx.time} · ${tx.mode==='especes'?'💵 Espèces':'💳 CB'}</div>
+      ${detail}
+    </div>`;
+  }).join('');
+}
+
+function resetAll(){
+  if(!confirm('Réinitialiser toute la caisse ? Cette action est irréversible.'))return;
+  transactions=[]; standTotals={}; totalEsp=0; totalCB=0;
+  STANDS.forEach(s=>standTotals[s.id]={esp:0,cb:0});
+  const empty={transactions:[],standTotals:{},totalEsp:0,totalCB:0,ts:Date.now()};
+  try{
+    localStorage.setItem(DB_KEY,JSON.stringify(empty));
+    localStorage.setItem('luqman_reset',Date.now().toString());
+    localStorage.removeItem('luqman_reset');
+  }catch(e){}
+  render();
+}
+
+loadAndRender();
+</script>
+</body>
+</html>
